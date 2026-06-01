@@ -1,0 +1,43 @@
+services:
+  postgres_db:
+    image: postgres:15-alpine
+    container_name: todo_postgres
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: todo_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - todo_network
+
+  backend:
+    build:
+      context: ./api
+      dockerfile: dev.backend.Dockerfile
+    container_name: todo_backend
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres_db
+    networks:
+      - todo_network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: dev.frontend.Dockerfile
+    container_name: todo_frontend
+    ports:
+      - "80:80"
+    networks:
+      - todo_network
+
+volumes:
+  postgres_data:
+
+networks:
+  todo_network:
+    driver: bridge
